@@ -4,187 +4,184 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>VBT Tracker</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
-  :root {
-    --bg0:#0d1117;--bg1:#161b22;--bg2:#21262d;--bg3:#30363d;
-    --line:#30363d;--text:#e6edf3;--muted:#8b949e;
-    --green:#2ea043;--glow:#39d353;--blue:#1f6feb;--lblue:#58a6ff;
-    --red:#da3633;--orange:#d29922;--purple:#8957e5;--teal:#1abc9c;
-    --r:10px;--r-sm:6px;
-  }
-  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-    background:var(--bg0);color:var(--text);min-height:100vh;
-    max-width:480px;margin:0 auto;padding-bottom:80px}
+:root{
+  --bg0:#0d1117;--bg1:#161b22;--bg2:#21262d;--bg3:#30363d;
+  --line:#30363d;--text:#e6edf3;--muted:#8b949e;
+  --green:#2ea043;--glow:#39d353;--blue:#1f6feb;--lblue:#58a6ff;
+  --red:#da3633;--orange:#d29922;--purple:#8957e5;--teal:#1abc9c;
+  --r:10px;--r-sm:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:var(--bg0);color:var(--text);min-height:100vh;
+  max-width:480px;margin:0 auto;padding-bottom:80px}
 
-  /* Header */
-  .header{background:var(--bg1);border-bottom:1px solid var(--line);
-    padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
-    position:sticky;top:0;z-index:100}
-  .header-title{font-size:18px;font-weight:700;letter-spacing:-.5px}
-  .header-title span{color:var(--glow)}
+/* ── Header ── */
+.header{background:var(--bg1);border-bottom:1px solid var(--line);
+  padding:14px 18px;display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100}
+.header-title{font-size:18px;font-weight:700;letter-spacing:-.5px}
+.header-title span{color:var(--glow)}
+.hbadges{display:flex;gap:6px}
 
-  .badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;
-    background:var(--bg3);color:var(--muted);display:flex;align-items:center;
-    gap:5px;cursor:pointer;border:1px solid var(--line);transition:all .2s}
-  .badge.ok{background:rgba(46,160,67,.15);color:var(--glow);border-color:var(--green)}
-  .badge.warn{background:rgba(210,153,34,.15);color:var(--orange);border-color:var(--orange)}
-  .badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor}
-  .badge.ok .dot{animation:pulse 1.5s ease-in-out infinite}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.badge{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;
+  background:var(--bg3);color:var(--muted);display:flex;align-items:center;
+  gap:5px;cursor:pointer;border:1px solid var(--line);transition:all .2s;
+  white-space:nowrap}
+.badge.ok{background:rgba(46,160,67,.15);color:var(--glow);border-color:var(--green)}
+.badge.warn{background:rgba(210,153,34,.15);color:var(--orange);border-color:var(--orange)}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+.badge.ok .dot{animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-  /* Nav */
-  .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
-    width:100%;max-width:480px;background:var(--bg1);
-    border-top:1px solid var(--line);display:flex;z-index:100}
-  .nav-btn{flex:1;padding:10px 4px 12px;background:none;border:none;
-    color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;
-    letter-spacing:.5px;cursor:pointer;display:flex;flex-direction:column;
-    align-items:center;gap:3px;transition:color .2s}
-  .nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
-  .nav-btn.active{color:var(--lblue)}
+/* ── Nav ── */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;background:var(--bg1);
+  border-top:1px solid var(--line);display:flex;z-index:100}
+.nav-btn{flex:1;padding:10px 4px 12px;background:none;border:none;
+  color:var(--muted);font-size:10px;font-weight:600;text-transform:uppercase;
+  letter-spacing:.5px;cursor:pointer;display:flex;flex-direction:column;
+  align-items:center;gap:3px;transition:color .2s}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav-btn.active{color:var(--lblue)}
 
-  /* Pages */
-  .page{display:none;padding:16px}
-  .page.active{display:block}
+/* ── Pages ── */
+.page{display:none;padding:16px}
+.page.active{display:block}
 
-  /* Cards */
-  .card{background:var(--bg1);border:1px solid var(--line);
-    border-radius:var(--r);padding:16px;margin-bottom:12px}
-  .card-title{font-size:11px;font-weight:700;text-transform:uppercase;
-    letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+/* ── Cards ── */
+.card{background:var(--bg1);border:1px solid var(--line);
+  border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;
+  letter-spacing:1px;color:var(--muted);margin-bottom:12px}
 
-  /* Inputs */
-  input,select,textarea{width:100%;padding:10px 12px;background:var(--bg2);
-    border:1px solid var(--bg3);color:var(--text);border-radius:var(--r-sm);
-    font-size:15px;outline:none;transition:border-color .2s}
-  input:focus,select:focus{border-color:var(--lblue)}
-  label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block}
-  .form-row{margin-bottom:12px}
-  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* ── Inputs ── */
+input,select{width:100%;padding:10px 12px;background:var(--bg2);
+  border:1px solid var(--bg3);color:var(--text);border-radius:var(--r-sm);
+  font-size:15px;outline:none;transition:border-color .2s}
+input:focus,select:focus{border-color:var(--lblue)}
+label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block}
+.form-row{margin-bottom:12px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-  /* Buttons */
-  .btn{width:100%;padding:13px;border:none;border-radius:var(--r-sm);
-    font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s}
-  .btn:active{transform:scale(.98);opacity:.85}
-  .btn-primary{background:var(--blue);color:#fff}
-  .btn-green{background:var(--green);color:#fff}
-  .btn-danger{background:var(--red);color:#fff}
-  .btn-ghost{background:transparent;color:var(--lblue);border:1px solid var(--lblue)}
-  .btn-sm{width:auto;padding:6px 14px;font-size:13px;border-radius:var(--r-sm)}
+/* ── Buttons ── */
+.btn{width:100%;padding:13px;border:none;border-radius:var(--r-sm);
+  font-size:15px;font-weight:700;cursor:pointer;transition:opacity .15s,transform .1s}
+.btn:active{transform:scale(.98);opacity:.85}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-green{background:var(--green);color:#fff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:var(--lblue);border:1px solid var(--lblue)}
+.btn-sm{width:auto;padding:6px 14px;font-size:13px;border-radius:var(--r-sm)}
 
-  /* Users */
-  .user-item{display:flex;align-items:center;justify-content:space-between;
-    padding:12px 0;border-bottom:1px solid var(--line)}
-  .user-item:last-child{border-bottom:none}
-  .user-avatar{width:38px;height:38px;border-radius:50%;display:flex;
-    align-items:center;justify-content:center;font-size:16px;font-weight:700;
-    color:#fff;flex-shrink:0}
-  .user-info{flex:1;margin-left:12px}
-  .user-name{font-size:15px;font-weight:600}
-  .user-detail{font-size:12px;color:var(--muted)}
+/* ── Live display ── */
+.live-vel{text-align:center;padding:20px 0}
+.live-num{font-size:72px;font-weight:800;line-height:1;
+  font-variant-numeric:tabular-nums;letter-spacing:-3px;transition:color .3s}
+.live-unit{font-size:16px;color:var(--muted);margin-top:4px}
+.vel-zone{font-size:13px;font-weight:700;padding:5px 16px;border-radius:20px;
+  display:inline-block;margin-top:8px;letter-spacing:.5px}
 
-  /* Live */
-  .live-vel{text-align:center;padding:24px 0}
-  .live-vel .number{font-size:72px;font-weight:800;line-height:1;
-    font-variant-numeric:tabular-nums;letter-spacing:-3px;transition:color .3s}
-  .live-vel .unit{font-size:18px;color:var(--muted);margin-top:4px}
-  .vel-zone{text-align:center;font-size:13px;font-weight:700;padding:6px 16px;
-    border-radius:20px;display:inline-block;margin:8px auto;letter-spacing:.5px}
+/* ── Phase indicator ── */
+.phase-row{display:flex;gap:8px;justify-content:center;margin-bottom:4px}
+.phase-pill{font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;
+  background:var(--bg3);color:var(--muted);letter-spacing:.5px;transition:all .25s}
+.phase-pill.active-desc{background:rgba(210,153,34,.18);color:var(--orange)}
+.phase-pill.active-asce{background:rgba(46,160,67,.18);color:var(--glow)}
+.phase-pill.active-idle{background:rgba(88,166,255,.12);color:var(--lblue)}
 
-  /* Rep cards */
-  .rep-card{background:var(--bg2);border:1px solid var(--line);
-    border-radius:var(--r-sm);padding:12px;margin-bottom:8px;
-    display:flex;align-items:center;gap:12px;animation:slideIn .25s ease}
-  @keyframes slideIn{from{transform:translateY(-8px);opacity:0}}
-  .rep-num{width:34px;height:34px;border-radius:50%;display:flex;
-    align-items:center;justify-content:center;font-size:14px;font-weight:800;
-    color:#fff;flex-shrink:0;background:var(--blue)}
-  .rep-num.good{background:var(--green)}
-  .rep-num.warn{background:var(--orange)}
-  .rep-num.bad{background:var(--red)}
-  .rep-stats{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr}
-  .rep-stat{text-align:center}
-  .rep-stat .val{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-  .rep-stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase}
+/* ── Rep cards ── */
+.rep-card{background:var(--bg2);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:12px;margin-bottom:8px;
+  display:flex;align-items:center;gap:12px;animation:slideIn .25s ease}
+@keyframes slideIn{from{transform:translateY(-8px);opacity:0}}
+.rep-num{width:34px;height:34px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-size:14px;font-weight:800;
+  color:#fff;flex-shrink:0;background:var(--blue)}
+.rep-num.good{background:var(--green)}
+.rep-num.warn{background:var(--orange)}
+.rep-num.bad{background:var(--red)}
+.rep-stats{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr}
+.rep-stat{text-align:center}
+.rep-stat .val{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.rep-stat .lbl{font-size:10px;color:var(--muted);text-transform:uppercase}
 
-  /* Chart */
-  .chart-wrap{position:relative;height:200px}
+/* ── Stats ── */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-box{background:var(--bg2);border:1px solid var(--line);
+  border-radius:var(--r-sm);padding:14px;text-align:center}
+.stat-box .val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat-box .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.5px;margin-top:2px}
 
-  /* Stats grid */
-  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .stat-box{background:var(--bg2);border:1px solid var(--line);
-    border-radius:var(--r-sm);padding:14px;text-align:center}
-  .stat-box .val{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
-  .stat-box .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;
-    letter-spacing:.5px;margin-top:2px}
+/* ── Fatigue ── */
+.fatigue-wrap{margin-top:12px}
+.fatigue-label{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
+.fatigue-track{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.fatigue-bar{height:100%;border-radius:4px;transition:width .4s,background-color .4s}
 
-  /* Fatigue */
-  .fatigue-wrap{margin-top:8px}
-  .fatigue-label{display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px}
-  .fatigue-track{height:8px;background:var(--bg3);border-radius:4px;overflow:hidden}
-  .fatigue-bar{height:100%;border-radius:4px;transition:width .4s ease,background-color .4s}
+/* ── Chart ── */
+.chart-wrap{position:relative;height:190px}
 
-  /* History */
-  .hist-item{padding:12px 0;border-bottom:1px solid var(--line)}
-  .hist-meta{display:flex;justify-content:space-between}
-  .hist-exercise{font-size:14px;font-weight:600}
-  .hist-date{font-size:12px;color:var(--muted)}
-  .hist-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
-  .tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;
-    background:var(--bg3);color:var(--muted)}
+/* ── Users ── */
+.user-item{display:flex;align-items:center;justify-content:space-between;
+  padding:12px 0;border-bottom:1px solid var(--line)}
+.user-item:last-child{border-bottom:none}
+.user-avatar{width:38px;height:38px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center;font-size:16px;font-weight:700;
+  color:#fff;flex-shrink:0}
+.user-info{flex:1;margin-left:12px}
+.user-name{font-size:15px;font-weight:600}
+.user-detail{font-size:12px;color:var(--muted)}
 
-  /* Modal */
-  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);
-    display:flex;align-items:flex-end;z-index:200;
-    opacity:0;pointer-events:none;transition:opacity .2s}
-  .modal-overlay.open{opacity:1;pointer-events:auto}
-  .modal-sheet{width:100%;max-width:480px;margin:0 auto;
-    background:var(--bg1);border-radius:20px 20px 0 0;
-    padding:20px 18px 36px;
-    transform:translateY(100%);transition:transform .25s ease;
-    border-top:1px solid var(--line)}
-  .modal-overlay.open .modal-sheet{transform:translateY(0)}
-  .modal-handle{width:40px;height:4px;background:var(--bg3);
-    border-radius:2px;margin:0 auto 18px}
-  .modal-title{font-size:17px;font-weight:700;margin-bottom:16px}
+/* ── History ── */
+.hist-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.hist-item:last-child{border-bottom:none}
+.hist-meta{display:flex;justify-content:space-between}
+.hist-exercise{font-size:14px;font-weight:600}
+.hist-date{font-size:12px;color:var(--muted)}
+.hist-tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;
+  background:var(--bg3);color:var(--muted)}
 
-  .empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
-  .empty-state .icon{font-size:40px;margin-bottom:10px}
-  .empty-state p{font-size:14px}
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);
+  display:flex;align-items:flex-end;z-index:200;
+  opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-sheet{width:100%;max-width:480px;margin:0 auto;
+  background:var(--bg1);border-radius:20px 20px 0 0;
+  padding:20px 18px 36px;
+  transform:translateY(100%);transition:transform .25s ease;
+  border-top:1px solid var(--line)}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;background:var(--bg3);
+  border-radius:2px;margin:0 auto 18px}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:16px}
 
-  /* Sync indicator */
-  .sync-row{display:flex;align-items:center;gap:8px;font-size:12px;
-    color:var(--muted);padding:6px 0}
-  .sync-spinner{width:14px;height:14px;border:2px solid var(--bg3);
-    border-top-color:var(--lblue);border-radius:50%;
-    animation:spin .8s linear infinite;flex-shrink:0}
-  @keyframes spin{to{transform:rotate(360deg)}}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state .icon{font-size:40px;margin-bottom:10px}
+.empty-state p{font-size:14px}
 
-  /* Drive setup card */
-  .setup-step{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-  .setup-step:last-child{border-bottom:none}
-  .step-num{width:26px;height:26px;border-radius:50%;background:var(--blue);
-    color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;
-    justify-content:center;flex-shrink:0;margin-top:2px}
-  .step-text{font-size:13px;line-height:1.5}
-  .step-text code{background:var(--bg3);padding:1px 5px;border-radius:3px;
-    font-size:12px;color:var(--lblue)}
-
-  .zone-power{background:rgba(218,54,51,.15);color:#ff6b68}
-  .zone-strength{background:rgba(210,153,34,.15);color:#e5a020}
-  .zone-hyper{background:rgba(31,111,235,.15);color:var(--lblue)}
-  .zone-endur{background:rgba(46,160,67,.15);color:var(--glow)}
-  .zone-idle{background:var(--bg3);color:var(--muted)}
+/* ── Zone colors ── */
+.zone-power{background:rgba(218,54,51,.15);color:#ff6b68}
+.zone-strength{background:rgba(210,153,34,.15);color:#e5a020}
+.zone-hyper{background:rgba(31,111,235,.15);color:var(--lblue)}
+.zone-endur{background:rgba(46,160,67,.15);color:var(--glow)}
+.zone-idle{background:var(--bg3);color:var(--muted)}
+.zone-desc{background:rgba(210,153,34,.12);color:var(--orange)}
 </style>
 </head>
 <body>
 
+<!-- ── HEADER ── -->
 <div class="header">
   <div class="header-title">VBT <span>Tracker</span></div>
-  <div style="display:flex;gap:8px">
+  <div class="hbadges">
     <div class="badge" id="driveB" onclick="driveLogin()">
       <span class="dot"></span><span id="driveL">Drive</span>
     </div>
@@ -194,134 +191,147 @@
   </div>
 </div>
 
-<!-- PAGE: LIVE -->
+<!-- ── PAGE LIVE ── -->
 <div class="page active" id="page-live">
+
   <div class="card" id="noSessionBanner">
     <div class="empty-state">
       <div class="icon">🏋️</div>
-      <p>Configura una sessione per iniziare</p>
-      <button class="btn btn-primary btn-sm" style="margin-top:14px;width:auto;padding:8px 20px"
+      <p>Connetti il Bluetooth e configura una sessione</p>
+      <button class="btn btn-primary btn-sm"
+        style="margin-top:14px;width:auto;padding:8px 20px"
         onclick="openSessionModal()">Nuova sessione</button>
     </div>
   </div>
+
   <div id="livePanel" style="display:none">
+
+    <!-- Sessione attiva header -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div>
-          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Sessione attiva</div>
+          <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Sessione</div>
           <div style="font-size:16px;font-weight:700;margin-top:2px" id="sessionTitle">—</div>
         </div>
         <div style="text-align:right">
           <div style="font-size:11px;color:var(--muted)">Carico</div>
-          <div style="font-size:22px;font-weight:800" id="sessionLoad">—</div>
+          <div style="font-size:24px;font-weight:800" id="sessionLoad">—</div>
         </div>
       </div>
     </div>
+
+    <!-- Velocità live + fase -->
     <div class="card">
+      <div class="phase-row">
+        <div class="phase-pill active-idle" id="phaseIdle">IDLE</div>
+        <div class="phase-pill" id="phaseDesc">↓ DISCESA</div>
+        <div class="phase-pill" id="phaseAsce">↑ RISALITA</div>
+      </div>
       <div class="live-vel">
-        <div class="number" id="liveVelNum" style="color:var(--muted)">0.00</div>
-        <div class="unit">m/s velocità istantanea</div>
-        <div style="margin-top:10px">
+        <div class="live-num" id="liveVelNum" style="color:var(--muted)">0.00</div>
+        <div class="live-unit">m/s</div>
+        <div style="margin-top:8px">
           <span class="vel-zone zone-idle" id="velZone">In attesa</span>
         </div>
       </div>
     </div>
+
+    <!-- Grafico -->
     <div class="card">
       <div class="card-title">Velocità nel tempo</div>
       <div class="chart-wrap"><canvas id="velChart"></canvas></div>
     </div>
+
+    <!-- Statistiche set -->
     <div class="card">
-      <div class="card-title">Statistiche sessione</div>
+      <div class="card-title">Statistiche set</div>
       <div class="stats-grid">
         <div class="stat-box"><div class="val" id="statReps">0</div><div class="lbl">Ripetizioni</div></div>
         <div class="stat-box"><div class="val" id="statAvgVel">—</div><div class="lbl">Vel. media</div></div>
         <div class="stat-box"><div class="val" id="statPeakVel">—</div><div class="lbl">Vel. picco</div></div>
         <div class="stat-box"><div class="val" id="statAvgRom">—</div><div class="lbl">ROM medio cm</div></div>
       </div>
-      <div class="fatigue-wrap" style="margin-top:14px">
-        <div class="fatigue-label"><span>Velocity Loss</span><span id="fatiguePct">0%</span></div>
-        <div class="fatigue-track"><div class="fatigue-bar" id="fatigueBar" style="width:0%;background:var(--green)"></div></div>
-        <div style="font-size:11px;color:var(--muted);margin-top:4px" id="fatigueAdvice">Soglia 20% = stop set consigliato</div>
+      <div class="fatigue-wrap">
+        <div class="fatigue-label">
+          <span>Velocity Loss</span><span id="fatiguePct">0%</span>
+        </div>
+        <div class="fatigue-track">
+          <div class="fatigue-bar" id="fatigueBar" style="width:0%;background:var(--green)"></div>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px" id="fatigueAdvice">
+          Soglia 20% = stop set consigliato (VBT)
+        </div>
       </div>
     </div>
+
+    <!-- Ripetizioni -->
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <div class="card-title" style="margin:0">Ripetizioni</div>
-        <button class="btn btn-ghost btn-sm" onclick="clearReps()">Pulisci</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="endSession()">Fine set</button>
+          <button class="btn btn-ghost btn-sm" onclick="clearReps()">Reset</button>
+        </div>
       </div>
-      <div id="repsList"><div style="color:var(--muted);font-size:14px;text-align:center;padding:16px">Nessuna ripetizione</div></div>
+      <div id="repsList">
+        <div style="color:var(--muted);font-size:14px;text-align:center;padding:16px">
+          Nessuna ripetizione
+        </div>
+      </div>
     </div>
+
   </div>
 </div>
 
-<!-- PAGE: USERS -->
+<!-- ── PAGE USERS ── -->
 <div class="page" id="page-users">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
       <div class="card-title" style="margin:0">Atleti</div>
-      <button class="btn btn-primary btn-sm" onclick="openUserModal()">+ Aggiungi</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('userModal')">+ Aggiungi</button>
     </div>
     <div id="userList"></div>
   </div>
 </div>
 
-<!-- PAGE: HISTORY -->
+<!-- ── PAGE HISTORY ── -->
 <div class="page" id="page-history">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <div class="card-title" style="margin:0">Sessioni precedenti</div>
-      <div class="sync-row" id="syncRow" style="display:none">
-        <div class="sync-spinner"></div><span>Sync...</span>
+      <div id="syncRow" style="display:none;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+        <div style="width:12px;height:12px;border:2px solid var(--bg3);border-top-color:var(--lblue);border-radius:50%;animation:spin .8s linear infinite"></div>
+        Sync...
       </div>
     </div>
     <div id="historyList"></div>
   </div>
 </div>
 
-<!-- PAGE: SETTINGS -->
+<!-- ── PAGE SETTINGS ── -->
 <div class="page" id="page-settings">
 
   <!-- Drive setup -->
-  <div class="card" id="driveSetupCard">
-    <div class="card-title">☁️ Google Drive — Configurazione</div>
-    <div class="setup-step">
-      <div class="step-num">1</div>
-      <div class="step-text">Vai su <strong>console.cloud.google.com</strong>, crea un progetto e abilita la <strong>Google Drive API</strong>.</div>
+  <div class="card">
+    <div class="card-title">☁️ Google Drive</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px">
+      Il database (atleti, sessioni) viene salvato su un file <code style="background:var(--bg3);padding:1px 5px;border-radius:3px;color:var(--lblue)">vbt_db.json</code>
+      nella cartella <strong>VBT_Tracker</strong> del tuo Drive.
     </div>
-    <div class="setup-step">
-      <div class="step-num">2</div>
-      <div class="step-text">In <em>Credenziali</em> crea un <strong>ID client OAuth 2.0</strong> di tipo <em>Applicazione web</em>. Aggiungi l'URL di questa pagina come <em>Origine JavaScript autorizzata</em>.</div>
-    </div>
-    <div class="setup-step">
-      <div class="step-num">3</div>
-      <div class="step-text">Incolla il tuo <strong>Client ID</strong> qui sotto e salva.</div>
-    </div>
-    <div class="form-row" style="margin-top:12px">
+    <div class="form-row">
       <label>Google OAuth Client ID</label>
       <input type="text" id="cfgClientId" placeholder="xxxxxxxx.apps.googleusercontent.com">
     </div>
-    <button class="btn btn-primary" onclick="saveClientId()">Salva e connetti Drive</button>
-  </div>
-
-  <!-- Drive status -->
-  <div class="card">
-    <div class="card-title">☁️ Google Drive — Stato</div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
-      <span style="color:var(--muted);font-size:13px">Stato</span>
-      <span style="font-size:14px;font-weight:600" id="driveStatus">Non connesso</span>
+    <button class="btn btn-primary" onclick="saveClientId()">Salva e connetti</button>
+    <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:13px">
+      <span style="color:var(--muted)">Stato: <span id="driveStatus">Non connesso</span></span>
+      <span style="color:var(--muted)" id="driveAccount"></span>
     </div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
-      <span style="color:var(--muted);font-size:13px">Account</span>
-      <span style="font-size:13px" id="driveAccount">—</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;padding:8px 0">
-      <span style="color:var(--muted);font-size:13px">Ultimo sync</span>
-      <span style="font-size:13px" id="driveLastSync">—</span>
-    </div>
-    <div style="display:flex;gap:8px;margin-top:12px">
+    <div style="display:flex;gap:8px;margin-top:10px">
       <button class="btn btn-ghost" onclick="driveLogin()">Connetti / Cambia account</button>
-      <button class="btn btn-ghost btn-sm" onclick="syncNow()" style="flex:0 0 auto">↑↓ Sync</button>
+      <button class="btn btn-ghost btn-sm" onclick="syncNow()">↑↓</button>
     </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:8px" id="driveLastSync"></div>
   </div>
 
   <!-- Encoder config -->
@@ -329,7 +339,7 @@
     <div class="card-title">Configurazione encoder</div>
     <div class="form-row">
       <label>Diametro carrucola (mm)</label>
-      <input type="number" id="cfgPulley" value="50" min="10" max="200">
+      <input type="number" id="cfgPulley" value="70" min="10" max="200">
     </div>
     <div class="form-row">
       <label>PPR encoder</label>
@@ -345,19 +355,19 @@
   <!-- Zone VBT -->
   <div class="card">
     <div class="card-title">Zone di velocità (VBT)</div>
-    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
       <span class="vel-zone zone-power" style="padding:3px 10px">Potenza</span>
       <span style="color:var(--muted);font-size:13px">≥ 0.75 m/s</span>
     </div>
-    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
       <span class="vel-zone zone-strength" style="padding:3px 10px">Forza-Velocità</span>
       <span style="color:var(--muted);font-size:13px">0.50 – 0.75</span>
     </div>
-    <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+    <div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line)">
       <span class="vel-zone zone-hyper" style="padding:3px 10px">Ipertrofia</span>
       <span style="color:var(--muted);font-size:13px">0.25 – 0.50</span>
     </div>
-    <div style="display:flex;justify-content:space-between;padding:6px 0">
+    <div style="display:flex;justify-content:space-between;padding:7px 0">
       <span class="vel-zone zone-endur" style="padding:3px 10px">Resistenza</span>
       <span style="color:var(--muted);font-size:13px">< 0.25</span>
     </div>
@@ -366,12 +376,12 @@
   <!-- Export -->
   <div class="card">
     <div class="card-title">Esporta dati</div>
-    <button class="btn btn-ghost" onclick="exportCSV()">📥 Sessione corrente (CSV)</button>
+    <button class="btn btn-ghost" onclick="exportCSV()">📥 Set corrente (CSV)</button>
     <button class="btn btn-ghost" style="margin-top:8px" onclick="exportJSON()">📦 Database completo (JSON)</button>
   </div>
 </div>
 
-<!-- NAV -->
+<!-- ── NAV ── -->
 <nav class="nav">
   <button class="nav-btn active" onclick="goPage('live',this)">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M2 12h3m14 0h3M12 2v3m0 14v3"/><path d="M4.9 4.9l2.1 2.1m9 9 2.1 2.1M4.9 19.1l2.1-2.1m9-9 2.1-2.1"/></svg>Live
@@ -387,7 +397,7 @@
   </button>
 </nav>
 
-<!-- MODAL: Sessione -->
+<!-- ── MODAL SESSIONE ── -->
 <div class="modal-overlay" id="sessionModal">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -406,10 +416,10 @@
       </select>
     </div>
     <div class="form-row">
-      <label>Carico (kg)</label>
+      <label>Carico bilanciere (kg)</label>
       <div style="display:flex;gap:10px;align-items:center">
         <button class="btn btn-ghost btn-sm" onclick="changeLoad(-5)">−5</button>
-        <input type="number" id="inpLoad" value="60" style="text-align:center;font-size:22px;font-weight:700">
+        <input type="number" id="inpLoad" value="60" step="0.5" min="0" style="text-align:center;font-size:22px;font-weight:700">
         <button class="btn btn-ghost btn-sm" onclick="changeLoad(+5)">+5</button>
       </div>
     </div>
@@ -419,12 +429,12 @@
     </div>
     <div style="display:flex;gap:8px;margin-top:8px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeModal('sessionModal')">Annulla</button>
-      <button class="btn btn-green" style="flex:2" onclick="startSession()">Avvia</button>
+      <button class="btn btn-green"  style="flex:2" onclick="startSession()">Avvia</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL: Utente -->
+<!-- ── MODAL UTENTE ── -->
 <div class="modal-overlay" id="userModal">
   <div class="modal-sheet">
     <div class="modal-handle"></div>
@@ -451,55 +461,37 @@
   </div>
 </div>
 
-<!-- Google Identity Services -->
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 
 <script>
 // ══════════════════════════════════════════════════════════════════════════════
-// COSTANTI DRIVE
+// STATO
 // ══════════════════════════════════════════════════════════════════════════════
-const DRIVE_FOLDER_NAME = 'VBT_Tracker';
-const DRIVE_FILE_NAME   = 'vbt_db.json';
-const SCOPES = 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
-
-// ══════════════════════════════════════════════════════════════════════════════
-// STATO APPLICAZIONE
-// ══════════════════════════════════════════════════════════════════════════════
-let db = { users: [], sessions: [], settings: {} };   // database in memoria
-let reps = [];
-let liveData = { vels: [], times: [] };
+let db            = { users:[], sessions:[], settings:{} };
+let reps          = [];
 let activeSession = null;
-let velChart = null;
+let velChart      = null;
+let currentPhase  = 'idle';   // 'idle' | 'desc' | 'asce'
 
 // Drive
-let accessToken  = localStorage.getItem('vbt_access_token')  || null;
-let driveFileId  = localStorage.getItem('vbt_drive_file_id') || null;
-let driveFolderId= localStorage.getItem('vbt_drive_folder_id')|| null;
-let tokenClient  = null;
-let userEmail    = localStorage.getItem('vbt_user_email')    || null;
+let accessToken   = localStorage.getItem('vbt_access_token')  || null;
+let driveFileId   = localStorage.getItem('vbt_drive_file_id') || null;
+let driveFolderId = localStorage.getItem('vbt_drive_folder_id') || null;
+let userEmail     = localStorage.getItem('vbt_user_email') || null;
+let tokenClient   = null;
 
 // BT
 let btDevice = null, btChar = null, btBuf = '';
-let msgCount = 0;
 
 // ══════════════════════════════════════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════════════════════════════════════
 function init() {
   initChart();
-  loadLocalSettings();
-  // Carica client ID salvato
   const savedId = localStorage.getItem('vbt_client_id');
   if (savedId) document.getElementById('cfgClientId').value = savedId;
-  // Se abbiamo già un token proviamo a caricare subito il DB
-  if (accessToken) {
-    setDriveUI(true);
-    loadFromDrive();
-  } else {
-    // Fallback: localStorage per uso offline
-    loadLocalDB();
-    renderAll();
-  }
+  if (accessToken) { setDriveUI(true); loadFromDrive(); }
+  else { db = loadLocalDB() || db; renderAll(); }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -508,7 +500,7 @@ function init() {
 function goPage(id, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('page-'+id).classList.add('active');
   btn.classList.add('active');
   if (id === 'history') renderHistory();
 }
@@ -523,16 +515,18 @@ function initChart() {
     type: 'line',
     data: {
       labels: [],
-      datasets: [{ label: 'Velocità (m/s)', data: [],
+      datasets: [{
+        label: 'Velocità (m/s)', data: [],
         borderColor: '#58a6ff', backgroundColor: 'rgba(88,166,255,.1)',
-        borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true }]
+        borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true
+      }]
     },
     options: {
       responsive: true, maintainAspectRatio: false, animation: false,
       plugins: { legend: { display: false } },
       scales: {
         x: { display: false },
-        y: { min: 0, ticks: { color: '#8b949e', stepSize: 0.25 }, grid: { color: '#21262d' } }
+        y: { min: -0.3, ticks: { color:'#8b949e', stepSize:0.25 }, grid:{ color:'#21262d' } }
       }
     }
   });
@@ -545,190 +539,15 @@ function pushChart(vel, ts) {
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
-// GOOGLE DRIVE — AUTH
-// ══════════════════════════════════════════════════════════════════════════════
-function saveClientId() {
-  const id = document.getElementById('cfgClientId').value.trim();
-  if (!id) { alert('Inserisci il Client ID'); return; }
-  localStorage.setItem('vbt_client_id', id);
-  driveLogin();
-}
-
-function driveLogin() {
-  const clientId = localStorage.getItem('vbt_client_id');
-  if (!clientId) {
-    goPage('settings', document.querySelectorAll('.nav-btn')[3]);
-    alert('Prima inserisci il Client ID OAuth nella sezione Impostazioni → Google Drive.');
-    return;
-  }
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: clientId,
-    scope: SCOPES,
-    callback: async (resp) => {
-      if (resp.error) { console.error(resp); return; }
-      accessToken = resp.access_token;
-      localStorage.setItem('vbt_access_token', accessToken);
-      // Recupera email
-      try {
-        const info = await gFetch('https://www.googleapis.com/oauth2/v3/userinfo');
-        userEmail = info.email;
-        localStorage.setItem('vbt_user_email', userEmail);
-      } catch {}
-      setDriveUI(true);
-      await loadFromDrive();
-    }
-  });
-  tokenClient.requestAccessToken();
-}
-
-function setDriveUI(connected) {
-  const badge = document.getElementById('driveB');
-  const label = document.getElementById('driveL');
-  badge.className = 'badge' + (connected ? ' ok' : '');
-  label.textContent = connected ? '☁️' : 'Drive';
-  document.getElementById('driveStatus').textContent  = connected ? '✓ Connesso' : 'Non connesso';
-  document.getElementById('driveAccount').textContent = userEmail || '—';
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// GOOGLE DRIVE — FILE I/O
-// ══════════════════════════════════════════════════════════════════════════════
-async function gFetch(url, opts = {}) {
-  const res = await fetch(url, {
-    ...opts,
-    headers: { 'Authorization': 'Bearer ' + accessToken, ...(opts.headers || {}) }
-  });
-  if (!res.ok) {
-    if (res.status === 401) { accessToken = null; localStorage.removeItem('vbt_access_token'); setDriveUI(false); }
-    throw new Error('Drive API error ' + res.status);
-  }
-  const ct = res.headers.get('content-type') || '';
-  return ct.includes('application/json') ? res.json() : res.text();
-}
-
-async function ensureFolder() {
-  if (driveFolderId) return driveFolderId;
-  // Cerca cartella esistente
-  const q = encodeURIComponent(`name='${DRIVE_FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
-  const list = await gFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
-  if (list.files && list.files.length > 0) {
-    driveFolderId = list.files[0].id;
-    localStorage.setItem('vbt_drive_folder_id', driveFolderId);
-    return driveFolderId;
-  }
-  // Crea cartella
-  const meta = { name: DRIVE_FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' };
-  const created = await gFetch('https://www.googleapis.com/drive/v3/files', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(meta)
-  });
-  driveFolderId = created.id;
-  localStorage.setItem('vbt_drive_folder_id', driveFolderId);
-  return driveFolderId;
-}
-
-async function loadFromDrive() {
-  setSyncUI(true);
-  try {
-    const folderId = await ensureFolder();
-    // Cerca file db
-    const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}' and '${folderId}' in parents and trashed=false`);
-    const list = await gFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`);
-    if (list.files && list.files.length > 0) {
-      driveFileId = list.files[0].id;
-      localStorage.setItem('vbt_drive_file_id', driveFileId);
-      const content = await gFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`);
-      db = typeof content === 'string' ? JSON.parse(content) : content;
-      if (!db.users)    db.users    = [];
-      if (!db.sessions) db.sessions = [];
-      if (!db.settings) db.settings = {};
-      saveLocalDB(); // cache locale
-    } else {
-      // Prima volta: nessun file, usa DB vuoto o locale
-      db = loadLocalDB() || { users: [], sessions: [], settings: {} };
-      await saveToDrive(); // crea il file
-    }
-    setLastSync();
-  } catch (e) {
-    console.error('loadFromDrive:', e);
-    db = loadLocalDB() || { users: [], sessions: [], settings: {} };
-  }
-  setSyncUI(false);
-  renderAll();
-}
-
-async function saveToDrive() {
-  if (!accessToken) { saveLocalDB(); return; }
-  setSyncUI(true);
-  try {
-    const folderId = await ensureFolder();
-    const content  = JSON.stringify(db, null, 2);
-    const blob     = new Blob([content], { type: 'application/json' });
-
-    if (driveFileId) {
-      // Aggiorna file esistente
-      await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`, {
-        method: 'PATCH',
-        headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': 'application/json' },
-        body: content
-      });
-    } else {
-      // Crea nuovo file con multipart upload
-      const meta = JSON.stringify({ name: DRIVE_FILE_NAME, parents: [folderId] });
-      const boundary = 'vbt_boundary_' + Date.now();
-      const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
-      const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
-        method: 'POST',
-        headers: { 'Authorization': 'Bearer ' + accessToken, 'Content-Type': `multipart/related; boundary=${boundary}` },
-        body
-      });
-      const created = await res.json();
-      driveFileId = created.id;
-      localStorage.setItem('vbt_drive_file_id', driveFileId);
-    }
-    saveLocalDB();
-    setLastSync();
-  } catch (e) {
-    console.error('saveToDrive:', e);
-    saveLocalDB();
-  }
-  setSyncUI(false);
-}
-
-async function syncNow() { await loadFromDrive(); }
-
-function setSyncUI(active) {
-  document.getElementById('syncRow').style.display = active ? 'flex' : 'none';
-}
-function setLastSync() {
-  document.getElementById('driveLastSync').textContent =
-    new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
-// LOCAL CACHE (fallback offline)
-// ══════════════════════════════════════════════════════════════════════════════
-function saveLocalDB() { localStorage.setItem('vbt_db_cache', JSON.stringify(db)); }
-function loadLocalDB() {
-  try { return JSON.parse(localStorage.getItem('vbt_db_cache')); } catch { return null; }
-}
-function loadLocalSettings() {
-  const s = db.settings || {};
-  if (s.pulley)    document.getElementById('cfgPulley').value   = s.pulley;
-  if (s.ppr)       document.getElementById('cfgPPR').value      = s.ppr;
-  if (s.startVel)  document.getElementById('cfgStartVel').value = s.startVel;
-}
-
-// ══════════════════════════════════════════════════════════════════════════════
 // BLUETOOTH
 // ══════════════════════════════════════════════════════════════════════════════
 async function connectBluetooth() {
-  if (!navigator.bluetooth) { alert('Web Bluetooth non disponibile. Usa Chrome su Android.'); return; }
+  if (!navigator.bluetooth) { alert('Web Bluetooth disponibile solo su Chrome per Android.'); return; }
   try {
     btDevice = await navigator.bluetooth.requestDevice({
-      filters: [{ name: 'HC-05' }, { namePrefix: 'VBT' }],
-      optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb', '00001101-0000-1000-8000-00805f9b34fb']
+      filters: [{ name:'HC-05' }, { namePrefix:'VBT' }, { namePrefix:'HC' }],
+      optionalServices: ['0000ffe0-0000-1000-8000-00805f9b34fb',
+                         '00001101-0000-1000-8000-00805f9b34fb']
     });
     const server = await btDevice.gatt.connect();
     let svc, chr;
@@ -744,8 +563,8 @@ async function connectBluetooth() {
     btChar.addEventListener('characteristicvaluechanged', onBTData);
     btDevice.addEventListener('gattserverdisconnected', () => setBTUI(false));
     setBTUI(true, btDevice.name);
-    sendBT(JSON.stringify({ cmd: 'ping' }));
-  } catch (e) {
+    sendBT(JSON.stringify({ cmd:'ping' }));
+  } catch(e) {
     if (e.name !== 'NotFoundError') alert('Errore BT: ' + e.message);
   }
 }
@@ -756,13 +575,16 @@ function onBTData(evt) {
 }
 function sendBT(str) {
   if (!btChar) return;
-  const data = new TextEncoder().encode(str + '\n');
-  (async () => { for (let i = 0; i < data.length; i += 20) await btChar.writeValueWithoutResponse(data.slice(i, i+20)); })();
+  const data = new TextEncoder().encode(str+'\n');
+  (async () => {
+    for (let i=0; i<data.length; i+=20)
+      await btChar.writeValueWithoutResponse(data.slice(i,i+20));
+  })();
 }
 function setBTUI(ok, name) {
   const b = document.getElementById('btBadge'), l = document.getElementById('btLabel');
   b.className = 'badge' + (ok ? ' ok' : '');
-  l.textContent = ok ? (name || 'BT') : 'BT';
+  l.textContent = ok ? (name||'BT ✓') : 'BT';
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -771,26 +593,48 @@ function setBTUI(ok, name) {
 function handleMsg(msg) {
   if (msg.type === 'sample') {
     const v = parseFloat(msg.vel) || 0;
-    updateLiveVel(v);
+    updateLiveVel(v, msg.phase || null);
     pushChart(v, msg.ts);
   } else if (msg.type === 'rep') {
     addRep(msg);
+  } else if (msg.type === 'phase') {
+    setPhase(msg.phase);
   }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
 // LIVE DISPLAY
 // ══════════════════════════════════════════════════════════════════════════════
-function updateLiveVel(vel) {
+function setPhase(phase) {
+  currentPhase = phase;
+  document.getElementById('phaseIdle').className = 'phase-pill' + (phase==='idle'?' active-idle':'');
+  document.getElementById('phaseDesc').className = 'phase-pill' + (phase==='desc'?' active-desc':'');
+  document.getElementById('phaseAsce').className = 'phase-pill' + (phase==='asce'?' active-asce':'');
+}
+
+function updateLiveVel(vel, phase) {
   const el = document.getElementById('liveVelNum');
   const zn = document.getElementById('velZone');
-  el.textContent = vel.toFixed(2);
+  el.textContent = Math.abs(vel).toFixed(2);
+
+  if (phase) setPhase(phase);
+
+  // Colore e zona in base alla velocità assoluta e direzione
+  const absV = Math.abs(vel);
   let cls = 'zone-idle', lbl = 'In attesa', col = 'var(--muted)';
-  if      (vel >= 0.75) { cls='zone-power';    lbl='⚡ Potenza';      col='#ff6b68'; }
-  else if (vel >= 0.50) { cls='zone-strength'; lbl='💪 Forza-Vel.';   col='#e5a020'; }
-  else if (vel >= 0.25) { cls='zone-hyper';    lbl='📈 Ipertrofia';   col='var(--lblue)'; }
-  else if (vel >= 0.05) { cls='zone-endur';    lbl='🔄 Resistenza';   col='var(--glow)'; }
-  el.style.color = col; zn.className = 'vel-zone ' + cls; zn.textContent = lbl;
+
+  if (currentPhase === 'desc') {
+    cls = 'zone-desc'; lbl = '↓ Discesa'; col = 'var(--orange)';
+  } else if (currentPhase === 'asce') {
+    if      (absV >= 0.75) { cls='zone-power';    lbl='⚡ Potenza';    col='#ff6b68'; }
+    else if (absV >= 0.50) { cls='zone-strength'; lbl='💪 Forza-Vel.'; col='#e5a020'; }
+    else if (absV >= 0.25) { cls='zone-hyper';    lbl='📈 Ipertrofia'; col='var(--lblue)'; }
+    else                   { cls='zone-endur';    lbl='🔄 Resistenza'; col='var(--glow)'; }
+  }
+
+  el.style.color = col;
+  zn.className = 'vel-zone ' + cls;
+  zn.textContent = lbl;
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -798,15 +642,27 @@ function updateLiveVel(vel) {
 // ══════════════════════════════════════════════════════════════════════════════
 function addRep(data) {
   reps.push(data);
+  setPhase('idle');
   renderReps();
   updateStats();
+  // Aggiorna sessione su Drive
+  if (activeSession) {
+    activeSession.reps = reps;
+    const idx = db.sessions.findIndex(s => s.id === activeSession.id);
+    if (idx >= 0) db.sessions[idx] = activeSession;
+    saveToDrive();
+  }
 }
+
 function renderReps() {
   const c = document.getElementById('repsList');
-  if (!reps.length) { c.innerHTML='<div style="color:var(--muted);text-align:center;padding:16px;font-size:14px">Nessuna ripetizione</div>'; return; }
+  if (!reps.length) {
+    c.innerHTML='<div style="color:var(--muted);font-size:14px;text-align:center;padding:16px">Nessuna ripetizione</div>';
+    return;
+  }
   c.innerHTML = reps.slice().reverse().map(r => {
     const v = parseFloat(r.avgVel);
-    const cls = v >= 0.60 ? 'good' : v >= 0.40 ? 'warn' : 'bad';
+    const cls = v>=0.60?'good': v>=0.40?'warn':'bad';
     return `<div class="rep-card">
       <div class="rep-num ${cls}">${r.rep}</div>
       <div class="rep-stats">
@@ -816,6 +672,7 @@ function renderReps() {
       </div></div>`;
   }).join('');
 }
+
 function updateStats() {
   if (!reps.length) return;
   const vels = reps.map(r => parseFloat(r.avgVel));
@@ -825,25 +682,26 @@ function updateStats() {
   document.getElementById('statAvgVel').textContent  = avg(vels).toFixed(2);
   document.getElementById('statPeakVel').textContent = Math.max(...vels).toFixed(2);
   document.getElementById('statAvgRom').textContent  = avg(roms).toFixed(0);
-  const vl = vels[0] > 0 ? Math.max(0, Math.min(100, (vels[0]-vels[vels.length-1])/vels[0]*100)) : 0;
+  const vl = vels[0]>0 ? Math.max(0,Math.min(100,(vels[0]-vels[vels.length-1])/vels[0]*100)) : 0;
   document.getElementById('fatiguePct').textContent  = vl.toFixed(0)+'%';
   const bar = document.getElementById('fatigueBar');
   bar.style.width = vl+'%';
-  bar.style.backgroundColor = vl>=30 ? 'var(--red)' : vl>=20 ? 'var(--orange)' : 'var(--green)';
+  bar.style.backgroundColor = vl>=30?'var(--red)': vl>=20?'var(--orange)':'var(--green)';
   document.getElementById('fatigueAdvice').textContent =
     vl>=30 ? '⛔ Stop: velocity loss critica (>30%)' :
-    vl>=20 ? '⚠️ Attenzione: soglia 20% raggiunta' :
+    vl>=20 ? '⚠️ Soglia 20% raggiunta — valuta stop' :
     'Soglia 20% = stop set consigliato (VBT)';
 }
+
 function clearReps() {
-  reps = []; liveData = { vels:[], times:[] };
+  reps = [];
   renderReps();
-  ['statReps','statAvgVel','statPeakVel','statAvgRom'].forEach(id=>{
-    document.getElementById(id).textContent = id==='statReps'?'0':'—';
-  });
-  document.getElementById('fatiguePct').textContent='0%';
-  document.getElementById('fatigueBar').style.width='0%';
   velChart.data.labels=[]; velChart.data.datasets[0].data=[]; velChart.update();
+  ['statReps','statAvgVel','statPeakVel','statAvgRom'].forEach(id =>
+    document.getElementById(id).textContent = id==='statReps'?'0':'—');
+  document.getElementById('fatiguePct').textContent = '0%';
+  document.getElementById('fatigueBar').style.width = '0%';
+  sendBT(JSON.stringify({ cmd:'resetRep' }));
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -853,36 +711,52 @@ function openSessionModal() {
   const sel = document.getElementById('selUser');
   sel.innerHTML = db.users.length
     ? db.users.map(u=>`<option value="${u.id}">${u.name}</option>`).join('')
-    : '<option value="">Nessun atleta — creane uno</option>';
+    : '<option value="">Nessun atleta — creane uno prima</option>';
   openModal('sessionModal');
 }
 function changeLoad(d) {
   const i = document.getElementById('inpLoad');
-  i.value = Math.max(0, parseInt(i.value||0)+d);
+  const current = parseFloat(i.value) || 0;
+  i.value = Math.max(0, Math.round((current + d) * 10) / 10);
 }
 async function startSession() {
   const userId   = document.getElementById('selUser').value;
   const exercise = document.getElementById('selExercise').value;
-  const load     = parseInt(document.getElementById('inpLoad').value)||0;
+  const load     = parseFloat(document.getElementById('inpLoad').value) || 0;
   const note     = document.getElementById('inpNote').value;
   const user     = db.users.find(u=>String(u.id)===String(userId))||{name:'Atleta'};
-  activeSession  = { id:Date.now(), userId, user, exercise, load, note, startTime:Date.now(), reps:[] };
-  reps = []; liveData = {vels:[],times:[]};
+
+  activeSession = { id:Date.now(), userId, user, exercise, load, note,
+                    startTime:Date.now(), reps:[] };
+  reps = [];
+  renderReps();
+  velChart.data.labels=[]; velChart.data.datasets[0].data=[]; velChart.update();
+
   document.getElementById('sessionTitle').textContent = `${user.name} — ${exercise}`;
-  document.getElementById('sessionLoad').textContent  = `${load} kg`;
+  document.getElementById('sessionLoad').textContent  = `${Number.isInteger(load) ? load : load.toFixed(1)} kg`;
   document.getElementById('noSessionBanner').style.display = 'none';
   document.getElementById('livePanel').style.display = 'block';
-  sendBT(JSON.stringify({cmd:'setSession',userId,exercise,load}));
+
+  sendBT(JSON.stringify({ cmd:'setSession', userId, exercise, load }));
   closeModal('sessionModal');
-  // Salva sessione su Drive
+
   db.sessions.unshift(activeSession);
+  await saveToDrive();
+}
+
+async function endSession() {
+  if (!activeSession) return;
+  sendBT(JSON.stringify({ cmd:'endSession' }));
+  activeSession = null;
+  document.getElementById('livePanel').style.display = 'none';
+  document.getElementById('noSessionBanner').style.display = 'block';
+  setPhase('idle');
   await saveToDrive();
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
 // UTENTI
 // ══════════════════════════════════════════════════════════════════════════════
-function openUserModal() { openModal('userModal'); }
 async function saveUser() {
   const name = document.getElementById('inpUserName').value.trim();
   if (!name) { alert('Inserisci il nome'); return; }
@@ -902,12 +776,14 @@ async function saveUser() {
 async function deleteUser(id) {
   if (!confirm('Eliminare questo atleta?')) return;
   db.users = db.users.filter(u=>u.id!==id);
-  await saveToDrive();
-  renderUsers();
+  await saveToDrive(); renderUsers();
 }
 function renderUsers() {
   const c = document.getElementById('userList');
-  if (!db.users.length) { c.innerHTML='<div class="empty-state"><div class="icon">👤</div><p>Nessun atleta</p></div>'; return; }
+  if (!db.users.length) {
+    c.innerHTML='<div class="empty-state"><div class="icon">👤</div><p>Nessun atleta</p></div>';
+    return;
+  }
   const colors=['#8957e5','#1f6feb','#1abc9c','#d29922','#da3633','#58a6ff'];
   c.innerHTML = db.users.map((u,i)=>`
     <div class="user-item">
@@ -926,10 +802,13 @@ function renderUsers() {
 function renderHistory() {
   const c = document.getElementById('historyList');
   if (!db.sessions.length) {
-    c.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>Nessuna sessione</p></div>'; return;
+    c.innerHTML='<div class="empty-state"><div class="icon">📋</div><p>Nessuna sessione</p></div>';
+    return;
   }
   c.innerHTML = db.sessions.slice(0,50).map(s=>{
-    const date = new Date(s.startTime).toLocaleDateString('it-IT',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    const date = new Date(s.startTime).toLocaleDateString('it-IT',
+      {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    const nReps = (s.reps||[]).length;
     return `<div class="hist-item">
       <div class="hist-meta">
         <span class="hist-exercise">${s.exercise}</span>
@@ -937,10 +816,148 @@ function renderHistory() {
       </div>
       <div class="hist-tags">
         <span class="tag">${s.user?s.user.name:'Atleta'}</span>
-        <span class="tag">${s.load} kg</span>
+        <span class="tag">${Number.isInteger(s.load) ? s.load : s.load.toFixed(1)} kg</span>
+        ${nReps?`<span class="tag">${nReps} rep</span>`:''}
         ${s.note?`<span class="tag">${s.note}</span>`:''}
       </div></div>`;
   }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// GOOGLE DRIVE
+// ══════════════════════════════════════════════════════════════════════════════
+const DRIVE_FOLDER = 'VBT_Tracker';
+const DRIVE_FILE   = 'vbt_db.json';
+const SCOPES = 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email';
+
+function saveClientId() {
+  const id = document.getElementById('cfgClientId').value.trim();
+  if (!id) { alert('Inserisci il Client ID'); return; }
+  localStorage.setItem('vbt_client_id', id);
+  driveLogin();
+}
+function driveLogin() {
+  const clientId = localStorage.getItem('vbt_client_id');
+  if (!clientId) {
+    alert('Prima inserisci il Client ID nella sezione Impostazioni → Google Drive.');
+    return;
+  }
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId, scope: SCOPES,
+    callback: async resp => {
+      if (resp.error) return;
+      accessToken = resp.access_token;
+      localStorage.setItem('vbt_access_token', accessToken);
+      try {
+        const info = await gFetch('https://www.googleapis.com/oauth2/v3/userinfo');
+        userEmail = info.email;
+        localStorage.setItem('vbt_user_email', userEmail);
+      } catch {}
+      setDriveUI(true);
+      await loadFromDrive();
+    }
+  });
+  tokenClient.requestAccessToken();
+}
+async function gFetch(url, opts={}) {
+  const res = await fetch(url, {
+    ...opts, headers:{ 'Authorization':'Bearer '+accessToken, ...(opts.headers||{}) }
+  });
+  if (!res.ok) {
+    if (res.status===401) { accessToken=null; localStorage.removeItem('vbt_access_token'); setDriveUI(false); }
+    throw new Error('Drive '+res.status);
+  }
+  const ct = res.headers.get('content-type')||'';
+  return ct.includes('application/json') ? res.json() : res.text();
+}
+async function ensureFolder() {
+  if (driveFolderId) return driveFolderId;
+  const q = encodeURIComponent(`name='${DRIVE_FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const list = await gFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`);
+  if (list.files&&list.files.length) {
+    driveFolderId=list.files[0].id;
+    localStorage.setItem('vbt_drive_folder_id',driveFolderId);
+    return driveFolderId;
+  }
+  const cr = await gFetch('https://www.googleapis.com/drive/v3/files',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name:DRIVE_FOLDER, mimeType:'application/vnd.google-apps.folder'})
+  });
+  driveFolderId=cr.id; localStorage.setItem('vbt_drive_folder_id',driveFolderId);
+  return driveFolderId;
+}
+async function loadFromDrive() {
+  document.getElementById('syncRow').style.display='flex';
+  try {
+    const fid = await ensureFolder();
+    const q = encodeURIComponent(`name='${DRIVE_FILE}' and '${fid}' in parents and trashed=false`);
+    const list = await gFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id)`);
+    if (list.files&&list.files.length) {
+      driveFileId=list.files[0].id;
+      localStorage.setItem('vbt_drive_file_id',driveFileId);
+      const content = await gFetch(`https://www.googleapis.com/drive/v3/files/${driveFileId}?alt=media`);
+      db = typeof content==='string' ? JSON.parse(content) : content;
+      db.users    = db.users    || [];
+      db.sessions = db.sessions || [];
+      db.settings = db.settings || {};
+      saveLocalDB();
+    } else {
+      db = loadLocalDB() || db;
+      await saveToDrive();
+    }
+    setLastSync();
+  } catch(e) {
+    console.error(e);
+    db = loadLocalDB() || db;
+  }
+  document.getElementById('syncRow').style.display='none';
+  renderAll();
+}
+async function saveToDrive() {
+  if (!accessToken) { saveLocalDB(); return; }
+  try {
+    const fid     = await ensureFolder();
+    const content = JSON.stringify(db, null, 2);
+    if (driveFileId) {
+      await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveFileId}?uploadType=media`,{
+        method:'PATCH',
+        headers:{'Authorization':'Bearer '+accessToken,'Content-Type':'application/json'},
+        body: content
+      });
+    } else {
+      const boundary='vbt_'+Date.now();
+      const meta=JSON.stringify({name:DRIVE_FILE,parents:[fid]});
+      const body=`--${boundary}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${content}\r\n--${boundary}--`;
+      const res=await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{
+        method:'POST',
+        headers:{'Authorization':'Bearer '+accessToken,'Content-Type':`multipart/related; boundary=${boundary}`},
+        body
+      });
+      driveFileId=(await res.json()).id;
+      localStorage.setItem('vbt_drive_file_id',driveFileId);
+    }
+    saveLocalDB(); setLastSync();
+  } catch(e) { console.error(e); saveLocalDB(); }
+}
+async function syncNow() { await loadFromDrive(); }
+function setDriveUI(ok) {
+  const b=document.getElementById('driveB'), l=document.getElementById('driveL');
+  b.className='badge'+(ok?' ok':'');
+  l.textContent=ok?'☁️':'Drive';
+  document.getElementById('driveStatus').textContent=ok?'✓ Connesso':'Non connesso';
+  document.getElementById('driveAccount').textContent=userEmail||'';
+}
+function setLastSync() {
+  document.getElementById('driveLastSync').textContent=
+    'Ultimo sync: '+new Date().toLocaleTimeString('it-IT');
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LOCAL CACHE
+// ══════════════════════════════════════════════════════════════════════════════
+function saveLocalDB() { localStorage.setItem('vbt_db_cache', JSON.stringify(db)); }
+function loadLocalDB() {
+  try { return JSON.parse(localStorage.getItem('vbt_db_cache')); } catch { return null; }
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -955,18 +972,24 @@ async function saveSettings() {
   await saveToDrive();
   alert('Impostazioni salvate');
 }
+function loadLocalSettings() {
+  const s = db.settings||{};
+  if (s.pulley)   document.getElementById('cfgPulley').value   = s.pulley;
+  if (s.ppr)      document.getElementById('cfgPPR').value      = s.ppr;
+  if (s.startVel) document.getElementById('cfgStartVel').value = s.startVel;
+}
 
 // ══════════════════════════════════════════════════════════════════════════════
 // EXPORT
 // ══════════════════════════════════════════════════════════════════════════════
 function exportCSV() {
   if (!reps.length) { alert('Nessuna ripetizione'); return; }
-  const rows = ['Rep,VelMedia(m/s),VelMax(m/s),ROM(cm),Durata(ms),Carico(kg)'];
+  const rows=['Rep,VelMedia(m/s),VelMax(m/s),ROM(cm),Durata(ms),Carico(kg)'];
   reps.forEach(r=>rows.push(`${r.rep},${r.avgVel},${r.maxVel},${r.rom},${r.duration},${r.load}`));
-  dl('vbt_sessione.csv', rows.join('\n'));
+  dl('vbt_set.csv', rows.join('\n'));
 }
 function exportJSON() { dl('vbt_export.json', JSON.stringify(db,null,2)); }
-function dl(name, content) {
+function dl(name,content){
   const a=document.createElement('a');
   a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(content);
   a.download=name; a.click();
@@ -977,7 +1000,6 @@ function dl(name, content) {
 // ══════════════════════════════════════════════════════════════════════════════
 function renderAll() { renderUsers(); renderHistory(); loadLocalSettings(); }
 
-// ── BOOT ─────────────────────────────────────────────────────────────────────
 init();
 </script>
 </body>
